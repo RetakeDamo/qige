@@ -1,0 +1,15 @@
+{
+  "id": "clock_weather",
+  "name": "时钟天气",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "ClockWeather.qml",
+  "category": "ambient",
+  "default_size": { "cols": 3, "rows": 5 },
+  "min_size": { "cols": 3, "rows": 4 },
+  "permissions": ["storage.local", "network"],
+  "config_schema": {
+    "show_seconds": { "type": "boolean", "default": false },
+    "city": { "type": "string", "default": "" }
+  }
+}

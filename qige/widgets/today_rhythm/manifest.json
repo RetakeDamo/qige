@@ -1,0 +1,15 @@
+{
+  "id": "today_rhythm",
+  "name": "今日节奏",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "TodayRhythm.qml",
+  "category": "habit",
+  "default_size": { "cols": 4, "rows": 9 },
+  "min_size": { "cols": 4, "rows": 6 },
+  "permissions": ["storage.local", "notify"],
+  "config_schema": {
+    "show_week": { "type": "boolean", "default": true },
+    "default_kind": { "type": "string", "default": "event" }
+  }
+}

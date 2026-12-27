@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qige"
+version = "0.1.0"
+description = "栖格 QIGE — 透明悬浮桌面收纳系统（v3 工程骨架，仅契约无实现）"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.6,<7",
+    "watchdog>=4.0",
+    "Pillow>=10.2",
+    "rapidfuzz>=3.6",
+    "pypinyin>=0.51",
+    "loguru>=0.7",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "PyInstaller>=6.3",
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+qige = "qige.main:main"
+
+[tool.setuptools.packages.find]
+include = ["qige*"]
+
+[tool.setuptools.package-data]
+qige = ["data/*.sql", "widgets/*/*.json", "widgets/*/*.qml", "widgets/*/*.py", "resources/**/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

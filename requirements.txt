@@ -1,0 +1,29 @@
+# 依赖以 pyproject.toml 为准（单一来源），这里只是给人看的清单 + 快速安装入口。
+# 安装：pip install -e .        （只装运行依赖）
+#      pip install -e ".[dev]"  （再装打包与测试工具）
+
+# GUI / QML 引擎（透明窗口、QML 组件、Model/View）        —— L1 / L2
+PySide6>=6.6,<7
+
+# 文件系统监听（桌面、InBox 变化）                          —— L3 / L5
+watchdog>=4.0
+
+# 图像与缩略图（图标、PDF 预览、缩略图缓存）                —— L3
+Pillow>=10.2
+
+# 模糊匹配（全局搜索打分）                                  —— L3
+rapidfuzz>=3.6
+
+# 拼音首字母（搜索命中）                                    —— L3
+pypinyin>=0.51
+
+# 结构化日志（滚动、耗时、重试记录）                        —— core
+loguru>=0.7
+
+# Win32 深度集成，可选：优先用 ctypes 直连 user32/dwmapi     —— L5
+pywin32>=306; sys_platform == "win32"
+
+# 标准库即可，无需安装：
+#   sqlite3   —— SQLite WAL / FTS5 / busy_timeout
+#   ctypes    —— user32、dwmapi、shell32
+#   threading / queue —— 后台任务与回调

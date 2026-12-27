@@ -1,0 +1,15 @@
+{
+  "id": "work_box",
+  "name": "工作收纳盒",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "WorkBox.qml",
+  "category": "box",
+  "default_size": { "cols": 5, "rows": 16 },
+  "min_size": { "cols": 4, "rows": 8 },
+  "permissions": ["storage.local", "filesystem.read"],
+  "config_schema": {
+    "box_id": { "type": "integer", "default": 1 },
+    "list_limit": { "type": "integer", "default": 6 }
+  }
+}

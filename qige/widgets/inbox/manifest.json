@@ -1,0 +1,15 @@
+{
+  "id": "inbox",
+  "name": "临时中转",
+  "version": "1.0.0",
+  "api_version": 1,
+  "entry": "Inbox.qml",
+  "category": "utility",
+  "default_size": { "cols": 3, "rows": 8 },
+  "min_size": { "cols": 3, "rows": 3 },
+  "permissions": ["storage.local", "filesystem.read"],
+  "config_schema": {
+    "auto_change_soon": { "type": "boolean", "default": true },
+    "keep_days": { "type": "integer", "default": 3 }
+  }
+}

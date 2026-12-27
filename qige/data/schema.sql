@@ -1,0 +1,22 @@
+-- 栖格表结构（骨架占位，字段语义见 v3 第 07 / 10 页）
+-- 迁移入口：qige.data.db.migrate()，按 PRAGMA user_version 递增执行。
+-- 目前刻意留空：等 P1 收纳闭环开工时再落真实 DDL，避免概念期反复改表。
+
+-- boxes          收纳盒定义        id, name, color, directory, sort_order
+-- items          已收纳文件与快捷方式  id, box_id, path, kind, pinned, opened_at
+-- rules          自动归档规则      id, match_json, target_box, priority, enabled
+-- layouts        多套布局          id, name, is_active, cols, rows, gap_x, gap_y, updated_at
+-- layout_widgets 布局与组件几何    layout_id, widget_id, col, row, col_span, row_span,
+--                                 z_index, config_json   PRIMARY KEY(layout_id, widget_id)
+-- entries        日志/打卡/随手记   id, kind, title, body, start_at, end_at,
+--                                 entry_date, habit_id, status, tags, created_at, deleted_at
+-- habits         习惯定义          id, title, unit, target_value, schedule_json, icon,
+--                                 color, created_at, archived_at
+-- habit_logs     每日打卡事实      id, habit_id, entry_id, log_date, value, done
+--                                 UNIQUE(habit_id, log_date)
+-- undo_log       归档/布局撤销     id, op, before_json, after_json, created_at
+
+-- 索引建议（实现时补）：
+--   entries(entry_date, start_at)   —— 今日节奏按日查询
+--   items(box_id, opened_at DESC)   —— 最近文件
+--   entries_fts / items_fts (FTS5)  —— 全局搜索
