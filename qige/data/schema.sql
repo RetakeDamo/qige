@@ -1,22 +1,54 @@
--- 栖格表结构（骨架占位，字段语义见 v3 第 07 / 10 页）
--- 迁移入口：qige.data.db.migrate()，按 PRAGMA user_version 递增执行。
--- 目前刻意留空：等 P1 收纳闭环开工时再落真实 DDL，避免概念期反复改表。
+-- Initial schema for P0.2. Later phases add new tables through versioned migrations.
 
--- boxes          收纳盒定义        id, name, color, directory, sort_order
--- items          已收纳文件与快捷方式  id, box_id, path, kind, pinned, opened_at
--- rules          自动归档规则      id, match_json, target_box, priority, enabled
--- layouts        多套布局          id, name, is_active, cols, rows, gap_x, gap_y, updated_at
--- layout_widgets 布局与组件几何    layout_id, widget_id, col, row, col_span, row_span,
---                                 z_index, config_json   PRIMARY KEY(layout_id, widget_id)
--- entries        日志/打卡/随手记   id, kind, title, body, start_at, end_at,
---                                 entry_date, habit_id, status, tags, created_at, deleted_at
--- habits         习惯定义          id, title, unit, target_value, schedule_json, icon,
---                                 color, created_at, archived_at
--- habit_logs     每日打卡事实      id, habit_id, entry_id, log_date, value, done
---                                 UNIQUE(habit_id, log_date)
--- undo_log       归档/布局撤销     id, op, before_json, after_json, created_at
+CREATE TABLE boxes (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE CHECK (length(trim(name)) > 0),
+    color TEXT NOT NULL DEFAULT '#64748B',
+    directory TEXT NOT NULL UNIQUE CHECK (length(trim(directory)) > 0),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
--- 索引建议（实现时补）：
---   entries(entry_date, start_at)   —— 今日节奏按日查询
---   items(box_id, opened_at DESC)   —— 最近文件
---   entries_fts / items_fts (FTS5)  —— 全局搜索
+CREATE TABLE items (
+    id INTEGER PRIMARY KEY,
+    box_id INTEGER NOT NULL REFERENCES boxes(id) ON DELETE RESTRICT,
+    path TEXT NOT NULL CHECK (length(trim(path)) > 0),
+    kind TEXT NOT NULL CHECK (length(trim(kind)) > 0),
+    pinned INTEGER NOT NULL DEFAULT 0 CHECK (pinned IN (0, 1)),
+    opened_at TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (box_id, path)
+);
+
+CREATE INDEX idx_items_recent ON items(box_id, opened_at DESC);
+
+CREATE TABLE layouts (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE CHECK (length(trim(name)) > 0),
+    is_active INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1)),
+    cols INTEGER NOT NULL DEFAULT 12 CHECK (cols > 0),
+    rows INTEGER NOT NULL DEFAULT 16 CHECK (rows > 0),
+    gap_x INTEGER NOT NULL DEFAULT 22 CHECK (gap_x >= 0),
+    gap_y INTEGER NOT NULL DEFAULT 22 CHECK (gap_y >= 0),
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE layout_widgets (
+    layout_id INTEGER NOT NULL REFERENCES layouts(id) ON DELETE CASCADE,
+    widget_id TEXT NOT NULL CHECK (length(trim(widget_id)) > 0),
+    col INTEGER NOT NULL CHECK (col >= 1),
+    row INTEGER NOT NULL CHECK (row >= 1),
+    col_span INTEGER NOT NULL CHECK (col_span >= 1),
+    row_span INTEGER NOT NULL CHECK (row_span >= 1),
+    z_index INTEGER NOT NULL DEFAULT 0,
+    config_json TEXT NOT NULL DEFAULT '{}',
+    PRIMARY KEY (layout_id, widget_id)
+);
+
+CREATE TABLE undo_log (
+    id INTEGER PRIMARY KEY,
+    op TEXT NOT NULL CHECK (length(trim(op)) > 0),
+    before_json TEXT NOT NULL,
+    after_json TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
